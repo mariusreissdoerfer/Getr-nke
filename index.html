@@ -2,928 +2,395 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#7a1420" />
   <title>Schleedener Thekenrechner</title>
   <style>
     :root{
-      --page-max: 100vw;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(0,0,0,.12);
-      --tile-border: 6px;
-      --gap: 6px;
+      --bg:#f4efe9; --ink:#1c1c1c; --muted:#6b6259;
+      --panel:#ffffff; --line:#e3dbd2;
+      --hot:#b3202e; --shot:#a8650a; --cold:#1f6fb5; --pot:#7a1420; --food:#8a5a2b; --deposit:#1d7a46;
+      --go:#1d7a46; --warn:#b3202e;
     }
-
-    *{ box-sizing: border-box; }
-    html, body{
-      margin:0; padding:0; height:100%;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background:#424242; color:#111;
+    *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body{ margin:0; height:100%; }
+    body{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:var(--bg); color:var(--ink);
+      font-size:16px; line-height:1.25;
+      display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+      user-select:none; -webkit-user-select:none;
     }
+    button{ font:inherit; color:inherit; touch-action:manipulation; cursor:pointer; }
 
-    body{ font-size: clamp(15px, 1.6vw, 18px); line-height:1.35; }
-
-    .main-content{
-      margin:0 auto; max-width: var(--page-max);
-      padding: 6px 6px 80px;
+    /* ---------- Artikelbereich ---------- */
+    .menu{ flex:1 1 auto; overflow-y:auto; padding:8px 8px 12px; -webkit-overflow-scrolling:touch; }
+    .group{ margin-bottom:10px; }
+    .group h2{
+      margin:6px 2px 6px; font-size:.95rem; font-weight:800; letter-spacing:.02em;
+      display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
     }
+    .group h2 small{ font-weight:500; color:var(--muted); font-size:.8rem; }
+    .tiles{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); }
 
-    .drink-container{
-      display:grid; gap: var(--gap);
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    .tile{ position:relative; }
+    .tile-main{
+      width:100%; min-height:104px; padding:8px 4px 8px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+      background:#fff; border:2px solid var(--line); border-bottom-width:5px; border-bottom-color:var(--c);
+      border-radius:14px; text-align:center;
+      transition:transform .06s ease, background-color .15s ease;
     }
-    @media (max-width: 900px){
-      .drink-container{ grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-    }
-    @media (max-width: 560px){
-      .drink-container{ grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-    }
+    .tile-main:active{ transform:scale(.96); }
+    .tile .emoji{ font-size:1.9rem; line-height:1.1; }
+    .tile .name{ font-weight:700; font-size:.95rem; }
+    .tile .price{ font-size:.9rem; color:var(--muted); font-weight:600; }
+    .tile.on .tile-main{ background:var(--c); border-color:var(--c); color:#fff; }
+    .tile.on .price{ color:rgba(255,255,255,.85); }
 
-    .drink-tile{
-      position:relative;
-      border-radius: var(--radius);
-      padding: 5px;
-      text-align:center;
-      user-select:none;
-      cursor:pointer;
-      transition: background-color .25s ease, box-shadow .25s ease, border-color .25s ease;
-      box-shadow: var(--shadow); border: var(--tile-border) solid #d9d9de;
-      background:#b8b8b8;
-      touch-action: manipulation;
-    }
-    .drink-tile:focus-visible{ outline: 3px solid #222222; outline-offset: 2px; }
-
-    .drink-tile h2{ margin:.25em 0 .35em; font-size: clamp(1rem, 2.8vw, 1.25rem); }
-
-    .drink-tile img{
-      max-width: 120px; max-height: 90%; height:auto; display:block;
-      margin: 0 auto 2px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
-
-    .quantity-display{ font-weight:700; margin:.35em 0; font-size: clamp(1rem, 3.2vw, 1.2rem); }
-    .price{ margin:.15em 0; font-size: .95em; color:#333; }
-
-    .quantity-controls{
-      display:flex; align-items:center; justify-content:center;
-      gap:2px; margin-top:2px; flex-wrap:nowrap;
-    }
-    .quantity-controls button{
-      font-size: clamp(1rem, 3.6vw, 1.15rem);
-      padding: 1px 4px;
-      border-radius: 10px;
-      border:1px solid #8a8a8a; background:#fafafa; cursor:pointer;
-      min-width: 30px;
-      min-height: 44px;
-      touch-action: manipulation;
-    }
-    .quantity-controls button:active{ transform: translateY(1px); }
-
-    .drink-tile.active{ box-shadow: 0 3px 14px rgba(0,0,0,.18); }
-
-    /* Add-ons */
-    .addon-toggle{
-      margin-top:4px;
-      padding:8px 8px;
-      font-size:.85em;
-      border-radius:10px;
-      border:1px solid #aaa;
-      background:#fafafa;
-      cursor:pointer;
-      width: 126px;
-    }
-
-    .addons-container{
-      margin-top:4px;
-      border-top:2px solid #cfcfd4;
-      padding-top:2px;
-      display:none;                 /* standard: collapsed */
-      flex-direction:column;
-      gap:2px;
-    }
-    .addons-container.open{ display:flex; }
-
-    .addon-tile{
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      width:100%;
-      border:2px solid #999;
-      border-radius:6px;
-      padding:2px 4px;
-      gap:0;
-      background:#fff;
-      cursor:pointer;
-      transition: background-color .25s ease;
-    }
-
-    .addon-tile h3{
-      margin:0 0 2px 0;
-      font-size:.85em;
-      font-weight:600;
-    }
-
-    .addon-row{
-      display:flex;
-      align-items:center;
-      justify-content:flex-end;
-      gap:6px;
-      line-height:0;
-    }
-
-    .addon-quantity-big{
-      font-size:1.3em;
-      font-weight:700;
-      line-height:0;
-    }
-
-    .addon-price{
-      font-size:.95em;
-      line-height:0;
-    }
-
-    .addon-controls{ display:flex; }
-
-    .addon-controls button{
-      min-width:32px;
-      min-height:28px;
-      padding:2px 2px;
-      border-radius:8px;
-      border:1px solid #8a8a8a;
-      background:#fafafa;
-      font-size:.8em;
-      cursor:pointer;
-    }
-
-    /* Summary (Bottom Sheet) */
-    .summary{
-      position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
-      width: 100%; max-width: var(--page-max); background:#adadad; border-top:1px solid #ccc; box-shadow: 0 -6px 20px rgba(0,0,0,.18);
-      max-height: 60vh; overflow: hidden; border-top-left-radius: 14px; border-top-right-radius: 14px;
-      padding-bottom: env(safe-area-inset-bottom);
-      display:flex; flex-direction:column;
-      z-index:1000;
-    }
-
-    .summary-header{
-      display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px;
-      position:sticky; top:0;color:#111; background:#adadad; z-index:3; border-bottom:1px solid #eee; order:0; margin:0;
-    }
-    .summary-title{ display:flex; color:#111; align-items:center; gap:8px; font-weight:700; }
-    .summary-toggle{
-      display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-      background:transparent; border:0; padding:8px 0; cursor:pointer; font: inherit; text-align:left;
-    }
-    .summary-toggle .chevron{ transition: transform .2s ease; }
-    .summary.collapsed .summary-toggle .chevron{ transform: rotate(-90deg); }
-
-    .summary-content{
-      padding: 10px 16px; overflow-y:auto; max-height: 50vh; order:1;
-    }
-    .summary.collapsed .summary-content{ display:none; }
-
-    .summary-items{ border:1px solid #ddd; border-radius: 10px; background:#fff; overflow:auto; margin-bottom:10px; }
-    .summary-table{ width:100%; border-collapse: collapse; font-size: .95em; }
-    .summary-table th, .summary-table td{ text-align:left; padding:6px 8px; border-bottom:1px solid #eee; }
-    .summary-table th{ background:#fafafa; position:sticky; top:0; z-index:1; }
-
-    #grandTotal{ font-size: clamp(1.25rem, 4vw, 2rem); font-weight:800; }
-    #grandTotalMini{ font-weight:700; }
-
-    .cash-input{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:6px 0; }
-    .cash-input input{ width: 140px; font-size: 1.05em; padding: 8px 10px; border-radius: 10px; border:1px solid #bbb; }
-
-    .change-container{ display:flex; justify-content:flex-end; margin: 8px 0; }
-    .change-display{ font-weight:800; font-size: clamp(1.25rem, 4vw, 2rem); }
-
-    .reset-all-btn{ padding: 12px 16px; cursor:pointer; border-radius: 12px; border:1px solid #7b7b7b; background:#d7fbd4; color: #111; width:100%; font-size:1.05em; }
-
-    @media (max-width: 640px){
-      .summary{ max-height: 70vh; }
-    }
-
-    @media (prefers-reduced-motion: reduce){
-      *{ transition: none !important; scroll-behavior: auto !important; }
-    }
-
-    @media (min-width: 640px) and (max-width: 1100px){
-      :root{ --page-max: 100vw; }
-      .main-content, .summary{ max-width: 100vw; }
-      .summary{ border-top-left-radius: 0; border-top-right-radius: 0; }
-    }
-    @media (min-width: 1100px){
-      :root{ --page-max: 100vw; }
-      .main-content, .summary{ max-width: 100vw; }
-    }
-
-.category-bar{
-  position:sticky;
-  top:0;
-  z-index:3;
-  background:#22222200;          /* oder was du möchtest */
-  padding:8px 0;
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  row-gap:8px;
-
-  /* NEU: Klicks durchlassen */
-  pointer-events: none;
-}
-
-.category-btn{
-  border:1px solid #ccc;
-  background:#fff;
-  padding:8px 12px;
-  border-radius:9999px;
-  cursor:pointer;
-  font-size:1rem;
-
-  /* NEU: Buttons bleiben klickbar */
-  pointer-events: auto;
-}
-.category-btn[aria-pressed="true"]{
-  background:#7a7a7a;     /* kräftiges Blau (oder Wunschfarbe) */
-  color:#fff;
-  border-color:#7a7a7a;
-  font-weight:700;
-  box-shadow:0 0 4px rgba(0,0,0,0.4);
-}
-
-
-
-    .tile-media{
-      height: 96px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      overflow: hidden;        /* Bild kann nicht mehr rausgucken */
-    }
-
-    .summary-header{ gap:10px; }
-
-    .summary .summary-toggle{ display:none; }
-    .summary > .summary-header .summary-toggle{ display:flex; color: #111; }
-
-    #grandTotalMini{ display:none; }
-    .summary-header #grandTotalMini{ display:inline; }
-
-    .summary-title{ white-space: nowrap; min-width:0; }
-    .summary-hint{ opacity:.6; font-size:.85em; white-space:nowrap; }
-    @media (max-width: 600px){ .summary-hint{ font-size:.75em; } }
-
-    .summary-table tbody tr{ cursor: pointer; }
-    .summary-table td:first-child{ width: 48px; }
-    .summary-table td:first-child input[type="checkbox"]{
-      transform: scale(1.35);
-      transform-origin: center;
-      width: 18px; height: 18px;
-      accent-color: #414141;
-    }
-    .summary-table tbody tr.row-checked{ box-shadow: inset 0 0 0 3px #2563eb; }
-
-    .summary-items.is-empty{
-      padding: 4px 8px;     /* kleiner als default */
-      min-height: 0;        /* verhindert unnötige Höhe */
-    }
-
-    .summary-items.is-empty p{
-      margin: 0;            /* kein Abstand oben/unten */
-      padding: 4px 0;       /* minimaler Innenabstand */
-      font-size: 0.9em;     /* optional etwas kleiner */
-      text-align: center;
-      opacity: 0.7;         /* dezenter Look */
-    }
-
-
-    .quantity-badge{
-      position:absolute; top:6px; right:6px; z-index:1;
+    .badge{
+      position:absolute; top:-5px; right:-3px; min-width:32px; height:32px; padding:0 8px;
       display:none; align-items:center; justify-content:center;
-      min-width: clamp(30px, 7vw, 44px); height: clamp(30px, 7vw, 44px);
-      padding: 0 10px; border-radius:9999px; font-weight:800;
-      font-size: clamp(1rem, 3.6vw, 1.35rem); line-height:1;
-      box-shadow: 0 1px 4px rgba(0,0,0,.25);
+      background:#111; color:#fff; border:2px solid #fff; border-radius:999px;
+      font-weight:800; font-size:1.1rem; pointer-events:none;
+    }
+    .minus{
+      position:absolute; top:-5px; left:-3px; width:36px; height:36px;
+      display:none; align-items:center; justify-content:center;
+      background:#fff; color:#111; border:2px solid #111; border-radius:999px;
+      font-weight:800; font-size:1.4rem; line-height:1; padding:0 0 3px;
+    }
+    .tile.on .badge, .tile.on .minus{ display:flex; }
+
+    /* ---------- Kassenbereich ---------- */
+    .till{
+      flex:0 0 auto; background:var(--panel); border-top:2px solid var(--line);
+      box-shadow:0 -6px 18px rgba(0,0,0,.12);
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .order{ max-height:19vh; overflow-y:auto; margin:0; padding:0; list-style:none; }
+    .order li{
+      display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--line);
+      font-size:.95rem;
+    }
+    .order li:last-child{ border-bottom:0; }
+    .order .q{ min-width:2.2em; font-weight:800; }
+    .order .n{ flex:1; }
+    .order .n small{ color:var(--muted); }
+    .order .s{ font-variant-numeric:tabular-nums; font-weight:600; }
+    .order .neg .s{ color:var(--deposit); }
+    .order .rm{
+      width:32px; height:32px; border-radius:999px; border:1.5px solid #999; background:#fff;
+      font-weight:800; font-size:1.1rem; line-height:1; padding:0 0 2px;
+    }
+    .order .rm[hidden]{ display:block; visibility:hidden; }
+    .empty{ color:var(--muted); text-align:center; padding:4px 0; font-size:.95rem; }
+    .undo{
+      display:block; margin:6px auto 0; padding:8px 14px; border-radius:999px;
+      border:1.5px solid #999; background:#fff; font-weight:600;
     }
 
-    body.compact .drink-container{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-    @media (max-width: 560px){
-      body.compact .drink-container{ grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .total{
+      display:flex; align-items:baseline; justify-content:space-between; gap:10px;
     }
-    body.compact .drink-tile{ padding:4px; border-width:8px; }
-    body.compact .tile-media{ height:64px; }
-    body.compact .price{ font-size:.85em; }
-    body.compact .quantity-display{ display:none; }
-    body.compact .quantity-controls button{ min-width:40px; min-height:40px; padding:6px 8px; font-size:.95em; }
+    .total .lbl{ font-weight:700; font-size:1.05rem; }
+    .total .sum{ font-weight:900; font-size:2.1rem; font-variant-numeric:tabular-nums; }
+    .total.payout .sum, .total.payout .lbl{ color:var(--deposit); }
 
-    .summary-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; }
-    .summary-bar .cash-input{ margin:0; }
-    .summary-bar .cash-input input{ width:140px; }
-    @media (max-width:480px){
-      .summary-bar .cash-input input{ width:110px; }
+    .given{ display:none; flex-direction:column; gap:6px; }
+    .given.show{ display:flex; }
+    .given .lbl{ font-size:.85rem; color:var(--muted); font-weight:600; }
+    .given .btns{ display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
+    .given .btns button, .given input{
+      height:46px; border-radius:10px; border:2px solid var(--line); background:#fff;
+      font-weight:800; font-size:1rem; min-width:0; padding:0 2px; text-align:center;
     }
+    .given .btns button.sel{ background:#111; color:#fff; border-color:#111; }
+    .given .btns button:disabled{ opacity:.3; }
+    .given input{ width:100%; font-weight:700; user-select:text; -webkit-user-select:text; }
+    .given input::placeholder{ font-weight:600; font-size:.85rem; color:var(--muted); }
+    .change{
+      display:none; align-items:baseline; justify-content:space-between; gap:10px;
+      padding:8px 12px; border-radius:12px; background:#e3f4ea; color:var(--go);
+    }
+    .change.show{ display:flex; }
+    .change .lbl{ font-weight:800; font-size:1.05rem; }
+    .change .sum{ font-weight:900; font-size:1.9rem; font-variant-numeric:tabular-nums; }
+    .change.short{ background:#fbe6e8; color:var(--warn); }
 
-    body.compact .summary-header{ padding:2px 6px; }
-    body.compact .summary-content{ padding:4px 6px; max-height:50vh; }
-    body.compact .summary-table th, body.compact .summary-table td{ padding:2px 4px; font-size:.9em; }
-    body.compact .cash-input{ margin:2px 0; gap:6px; }
-    body.compact .cash-input input{ height:32px; padding:4px 8px; font-size:1em; }
-    body.compact #grandTotal{ font-size:1.2rem; }
-    body.compact .change-display{ font-size:1rem; }
-    body.compact .reset-all-btn{ padding:6px 8px; min-height:50px; border-radius:8px; font-size:.9em; }
+    .next{
+      height:56px; border:0; border-radius:14px; background:var(--go); color:#fff;
+      font-weight:800; font-size:1.15rem;
+    }
+    .next:disabled{ background:#c9c2b9; color:#fff; }
+    .next:active:not(:disabled){ transform:scale(.98); }
+
+    /* ---------- Tablet / Querformat: Kasse rechts ---------- */
+    @media (min-width: 820px){
+      body{ flex-direction:row; }
+      .menu{ padding:12px 14px; }
+      .tiles{ grid-template-columns:repeat(auto-fill, minmax(124px, 1fr)); gap:10px; }
+      .tile-main{ min-height:118px; }
+      .till{
+        width:360px; border-top:0; border-left:2px solid var(--line);
+        box-shadow:-6px 0 18px rgba(0,0,0,.08); padding:14px;
+      }
+      .order{ flex:1 1 auto; max-height:none; }
+    }
+    @media (max-height: 640px) and (max-width: 819px){
+      .order{ max-height:16vh; }
+      .tile-main{ min-height:92px; }
+    }
+    @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
   </style>
 </head>
 <body>
 
-  <div class="main-content" id="mainContent">
-    <div class="category-bar" id="categoryBar"></div>
-    <div class="drink-container" id="drinkContainer"></div>
-  </div>
+  <main class="menu" id="menu" aria-label="Artikel"></main>
 
-  <div class="summary" id="summarySection" aria-live="polite">
-    <div class="summary-header">
-      <button id="summaryToggle" class="summary-toggle" aria-expanded="true" aria-controls="summaryContent">
-        <div class="summary-title">
-          Übersicht <span class="summary-hint">(Tippen zum Ein-/Ausklappen)</span>
-        </div>
-        <div><span id="grandTotalMini">0,00 €</span> <span class="chevron">▾</span></div>
-      </button>
+  <section class="till" aria-label="Kasse">
+    <ul class="order" id="order" aria-live="polite"></ul>
+
+    <div class="total" id="totalBox">
+      <span class="lbl" id="totalLbl">Zu zahlen</span>
+      <span class="sum" id="totalSum">0,00 €</span>
     </div>
 
-    <div class="summary-content" id="summaryContent">
-      <div class="summary-items" id="summaryList"></div>
-
-      <div class="change-container">
-        <div class="change-display" id="grandTotal"></div>
+    <div class="given" id="given">
+      <span class="lbl">Kunde gibt:</span>
+      <div class="btns" id="givenBtns">
+        <button type="button" data-v="500">5 €</button>
+        <button type="button" data-v="1000">10 €</button>
+        <button type="button" data-v="2000">20 €</button>
+        <button type="button" data-v="5000">50 €</button>
+        <input type="text" id="givenOther" inputmode="decimal" placeholder="anders" aria-label="Anderer Betrag in Euro" autocomplete="off" />
       </div>
-
-      <div class="cash-input">
-        <label for="cashGiven">Betrag gegeben</label>
-        <input type="number" id="cashGiven" step="0.01" inputmode="decimal" placeholder="0,00" />
-        <span>€</span>
-      </div>
-
-      <div class="change-container">
-        <div class="change-display" id="changeDisplay"></div>
+      <div class="change" id="change">
+        <span class="lbl" id="changeLbl">Rückgeld</span>
+        <span class="sum" id="changeSum"></span>
       </div>
     </div>
-  </div>
+
+    <button type="button" class="next" id="next" disabled>✓ Fertig – nächster Kunde</button>
+  </section>
 
 <script>
-/* ---------- Artikel ----------
-   Preise lt. Getränkekarte Bürgerverein Schleiden.
-   Tassengetränke inkl. 2,00 € Tassenpfand, Kanne inkl. 10,00 € Kannenpfand. */
-let drinks = [
-  { 
-    name: "Glühwein Rot",
-    price: 6.00,
-    quantity: 0,
-    color: "#FFC8C8",
-    imgUrl: "https://img.freepik.com/vektoren-premium/gluehwein-in-einer-tasse-heisser-aromatischer-gluehwein-mit-zimt-orange-und-anis-winter-grusskarten-design-vektor-illustration_623474-868.jpg",
-    addOns: [
-      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
-      { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
-    ]
-  },
-  { 
-    name: "Glühwein Weiß",
-    price: 6.00,
-    quantity: 0,
-    color: "#C8FFC8",
-    imgUrl: "https://c8.alamy.com/compde/r7mg4r/gluhwein-trinken-umrisse-gluhwein-trinken-vektor-symbol-fur-web-design-auf-weissem-hintergrund-r7mg4r.jpg",
-    addOns: [
-      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
-      { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
-    ]
-  },
-  { 
-    name: "Rückgabe Tasse",
-    price: -2.00,
-    quantity: 0,
-    color: "#FEC8EC",
-    imgUrl: "https://fairu.news.at/9b27b5f3-eda5-4918-859d-ffc4e2138fdd/031458e7a2f5cb454d4ab7240e438d4568127d27.jpg?width=2560&focal=63-48-1&quality=90",
-    addOns: []
-  },
-  { 
-    name: "Kinderpunsch",
-    price: 4.50,
-    quantity: 0,
-    color: "#C8C8FF",
-    imgUrl: "https://www.gutekueche.at/storage/media/recipe/149998/conv/kinderpunsch-default.jpg",
-    addOns: [
-      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
-      { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
-    ]
-  },
-  { 
-    name: "Chocomel",
-    price: 5.00,
-    quantity: 0,
-    color: "#E0C8FF",
-    imgUrl: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg",
-    addOns: [
-      { name: "Sahne", price: 0.50, quantity: 0 },
-      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
-      { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
-    ]
-  },
-  { name: "Pils", price: 3.00, quantity: 0, color: "#FFC8E8",
-    imgUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9JBs4nm5Z63O_KefzY-VdjKM7Eii-igv0FQ&s", addOns: [] },
-  { name: "Kölsch", price: 3.00, quantity: 0, color: "#E8FFC8",
-    imgUrl: "https://cdn02.plentymarkets.com/99cbvkn2wswt/item/images/580/full/Reissdorf-Koelsch-0-33-l-Bierflasche-kaufen.jpg", addOns: [] },
-  { name: "Wasser", price: 2.50, quantity: 0, color: "#C8E8FF",
-    imgUrl: "https://images.squarespace-cdn.com/content/v1/5ab436e5a2772c0f0060752c/1528838161840-HLGH0ZF38UGXY1NGU93D/Ein+Wasserglas+frischen+Mineralwassers+ist+die+beste+Sch%C3%B6nheitsquelle.jpg", addOns: [] },
-  { name: "Cola", price: 2.50, quantity: 0, color: "#FFD8C8",
-    imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png", addOns: [] },
-  { name: "Fanta", price: 2.50, quantity: 0, color: "#F8C8FF",
-    imgUrl: "https://www.sucosorder.com/media/images/org/Fanta.jpg", addOns: [] },
-  { name: "Sprite", price: 2.50, quantity: 0, color: "#C8F8FF",
-    imgUrl: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Sprite_2022.svg", addOns: [] },
-  { name: "Apfelschorle", price: 2.50, quantity: 0, color: "#FEE7C8",
-    imgUrl: "https://ebbingshop.de/64-large_default/lift-apfelschorle-05l.jpg", addOns: [] },
-  { name: "Glühwein Rot Kanne", price: 30.00, quantity: 0, color: "#C8FFE8",
-    imgUrl: "https://www.testberichte.de/imgs/p_imgs_og/791447.jpg", addOns: [] },
-  { name: "Glühwein Weiß Kanne", price: 30.00, quantity: 0, color: "#FFE8C8",
-    imgUrl: "https://www.galaxus.ch/im/productimages/3/9/3/6/0/1/7/7/3/4/4/7/7/8/3/1/9/3/0/e1ce1883-bb42-43f5-829f-931c1aff8a6a_cropped.jpg", addOns: [] },
-  { name: "Ausgabe leerer Tasse", price: 2.00, quantity: 0, color: "#FFF0C8",
-    imgUrl: "https://www.l-iz.de/wp-content/uploads/2016/11/tasse_wehnachtsmarkt.jpg", addOns: [] },
-  { name: "Rückgabe Kanne", price: -10.00, quantity: 0, color: "#C8FEF0",
-    imgUrl: "https://i.ebayimg.com/images/g/ZHgAAOSwzHZgkrPA/s-l400.jpg", addOns: [] },
-  { name: "Krakauer im Brötchen", price: 4.50, quantity: 0, color: "#FFD0B0",
-    imgUrl: "https://c8.alamy.com/compde/b3pp6a/ein-krakauer-wurst-in-ein-brot-brotchen-mit-senf-auf-einem-pappteller-b3pp6a.jpg", addOns: [] },
-  { name: "Bratwurst im Brötchen", price: 4.00, quantity: 0, color: "#FFC0A0",
-    imgUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUuWMsEJS_1qFWruGcCrfbt6h6nT7awUdTvw&s", addOns: [] }
+/* =====================================================================
+   ARTIKEL  –  Preise lt. Getränkekarte Bürgerverein Schleiden (in Euro)
+   Preise hier OHNE Pfand eintragen. Das Pfand rechnet die Kasse selbst
+   dazu (pfand: "tasse" = 2 €, pfand: "kanne" = 10 €).
+   ===================================================================== */
+const PFAND = { tasse: 2.00, kanne: 10.00 };
+
+const GROUPS = [
+  { title: "Heiße Getränke", hint: "+ 2 € Tassenpfand, rechnet die Kasse automatisch", color: "var(--hot)", items: [
+    { id: "gw-rot",   name: "Glühwein rot",        emoji: "🍷", price: 4.00, pfand: "tasse" },
+    { id: "gw-weiss", name: "Glühwein weiß",       emoji: "🥂", price: 4.00, pfand: "tasse" },
+    { id: "punsch",   name: "Kinderpunsch",        emoji: "🧃", price: 2.50, pfand: "tasse" },
+    { id: "choco",    name: "Chocomel",            emoji: "☕", price: 3.00, pfand: "tasse" },
+    { id: "choco-s",  name: "Chocomel mit Sahne",  emoji: "🍦", price: 3.50, pfand: "tasse" },
+  ]},
+  { title: "Schuss dazu", hint: "zusätzlich zum Getränk antippen", color: "var(--shot)", items: [
+    { id: "amaretto", name: "Amaretto", emoji: "🥃", price: 1.50 },
+    { id: "rum",      name: "Rum",      emoji: "🥃", price: 1.50 },
+    { id: "baileys",  name: "Baileys",  emoji: "🥛", price: 1.50 },
+  ]},
+  { title: "Pfand zurück", hint: "Kunde bringt Tasse oder Kanne zurück", color: "var(--deposit)", items: [
+    { id: "tasse-zurueck", name: "Tasse zurück", emoji: "↩️", price: -2.00 },
+    { id: "kanne-zurueck", name: "Kanne zurück", emoji: "↩️", price: -10.00 },
+    { id: "nur-tasse",     name: "Nur Tasse (ohne Getränk)", emoji: "🎁", price: 2.00 },
+  ]},
+  { title: "Kalte Getränke", hint: "", color: "var(--cold)", items: [
+    { id: "koelsch", name: "Kölsch",       emoji: "🍺", price: 3.00 },
+    { id: "pils",    name: "Pils",         emoji: "🍺", price: 3.00 },
+    { id: "wasser",  name: "Wasser",       emoji: "💧", price: 2.50 },
+    { id: "schorle", name: "Apfelschorle", emoji: "🍏", price: 2.50 },
+    { id: "cola",    name: "Cola",         emoji: "🥤", price: 2.50 },
+    { id: "fanta",   name: "Fanta",        emoji: "🍊", price: 2.50 },
+    { id: "sprite",  name: "Sprite",       emoji: "🍋", price: 2.50 },
+  ]},
+  { title: "Glühwein in der Thermoskanne", hint: "+ 10 € Kannenpfand, rechnet die Kasse automatisch", color: "var(--pot)", items: [
+    { id: "kanne-rot",   name: "Kanne rot",  emoji: "🫖", price: 20.00, pfand: "kanne" },
+    { id: "kanne-weiss", name: "Kanne weiß", emoji: "🫖", price: 20.00, pfand: "kanne" },
+  ]},
+  { title: "Essen", hint: "", color: "var(--food)", items: [
+    { id: "krakauer",  name: "Krakauer im Brötchen",  emoji: "🌭", price: 4.50 },
+    { id: "bratwurst", name: "Bratwurst im Brötchen", emoji: "🌭", price: 4.00 },
+  ]},
 ];
 
-const essenNames = new Set(["Krakauer im Brötchen", "Bratwurst im Brötchen"]);
-drinks.forEach(d => d.category = essenNames.has(d.name) ? "Essen" : "Getränke");
+/* ---------- Zustand (Geld immer in Cent) ---------- */
+const cents = e => Math.round(e * 100);
+const euro  = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+const ITEMS = GROUPS.flatMap(g => g.items);
+const qty = {};                 // id -> Anzahl
+ITEMS.forEach(i => qty[i.id] = 0);
+let given = null;               // gegebener Betrag in Cent oder null
+let lastOrder = null;           // für "zurückholen"
 
-document.body.classList.add('compact');
+const $ = id => document.getElementById(id);
+const menuEl = $('menu'), orderEl = $('order');
+const tileEls = {};
 
-/* ------- DOM-Refs ------- */
-let preparedStates = {};
-const mainContent     = document.getElementById('mainContent');
-const drinkContainer  = document.getElementById('drinkContainer');
-const summarySection  = document.getElementById('summarySection');
-const summaryListEl   = document.getElementById('summaryList');
-const grandTotalEl    = document.getElementById('grandTotal');
-const grandTotalMini  = document.getElementById('grandTotalMini');
-const cashGivenInput  = document.getElementById('cashGiven');
-const changeDisplayEl = document.getElementById('changeDisplay');
-const summaryToggle   = document.getElementById('summaryToggle');
-const categoryBar     = document.getElementById('categoryBar');
-
-let tileElements = [];
-
-/* ------- Hilfsfunktionen Farben ------- */
-function hexToRgb(hex){
-  if(!hex) return {r:255,g:255,b:255};
-  let c = hex.replace('#','');
-  if(c.length===3){ c = c.split('').map(x=>x+x).join(''); }
-  const num = parseInt(c,16);
-  return { r:(num>>16)&255, g:(num>>8)&255, b:num&255 };
+/* ---------- Kacheln aufbauen ---------- */
+function priceLabel(i){
+  if (i.price < 0) return '− ' + euro(cents(-i.price));
+  return euro(cents(i.price));
 }
-function relativeLuminance(r,g,b){
-  const srgb = [r,g,b].map(v=>{ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); });
-  return 0.2126*srgb[0] + 0.7152*srgb[1] + 0.0722*srgb[2];
-}
-function getTextColor(hex){
-  const {r,g,b} = hexToRgb(hex||'#ffffff');
-  const L = relativeLuminance(r,g,b);
-  const contrastBlack = (L + 0.05) / 0.05;
-  const contrastWhite = 1.05 / (L + 0.05);
-  return (contrastWhite > contrastBlack) ? '#fff' : '#111';
-}
-
-/* ------- Kategorien ------- */
-let selectedCategory = 'Alle';
-
-function buildCategoryBar(){
-  const categories = ['Alle', ...Array.from(new Set(drinks.map(d=>d.category)))];
-  categoryBar.innerHTML = '';
-  categories.forEach(cat=>{
-    const btn = document.createElement('button');
-    btn.type='button'; btn.className='category-btn'; btn.textContent=cat;
-    btn.setAttribute('aria-pressed', cat===selectedCategory ? 'true' : 'false');
-    btn.addEventListener('click', ()=>{
-      selectedCategory = cat;
-      categoryBar.querySelectorAll('.category-btn').forEach(b=>{
-        b.setAttribute('aria-pressed', b.textContent===selectedCategory ? 'true':'false');
-      });
-      applyCategoryFilter();
-      buildSummaryBar();
+function buildMenu(){
+  GROUPS.forEach(g => {
+    const sec = document.createElement('section'); sec.className = 'group';
+    const h = document.createElement('h2'); h.textContent = g.title;
+    if (g.hint){ const s = document.createElement('small'); s.textContent = g.hint; h.appendChild(s); }
+    sec.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'tiles';
+    g.items.forEach(i => {
+      const t = document.createElement('div'); t.className = 'tile'; t.style.setProperty('--c', g.color);
+      const main = document.createElement('button'); main.type = 'button'; main.className = 'tile-main';
+      main.innerHTML = '<span class="emoji" aria-hidden="true"></span><span class="name"></span><span class="price"></span>';
+      main.children[0].textContent = i.emoji;
+      main.children[1].textContent = i.name;
+      main.children[2].textContent = priceLabel(i);
+      main.addEventListener('click', () => change(i.id, +1));
+      const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'minus';
+      minus.textContent = '−'; minus.setAttribute('aria-label', i.name + ' – eins weniger');
+      minus.addEventListener('click', () => change(i.id, -1));
+      const badge = document.createElement('span'); badge.className = 'badge';
+      t.append(main, minus, badge); grid.appendChild(t);
+      tileEls[i.id] = { t, badge, main };
     });
-    categoryBar.appendChild(btn);
+    sec.appendChild(grid); menuEl.appendChild(sec);
   });
 }
 
-function applyCategoryFilter(){
-  tileElements.forEach(({drink, tile})=>{
-    const show = (selectedCategory==='Alle') || (drink.category===selectedCategory);
-    tile.style.display = show ? '' : 'none';
-  });
-  adjustLayout();
+/* ---------- Aktionen ---------- */
+function change(id, d){
+  qty[id] = Math.max(0, qty[id] + d);
+  lastOrder = null;
+  if (navigator.vibrate) navigator.vibrate(8);
+  render();
+}
+function nextCustomer(){
+  lastOrder = { qty: { ...qty }, given };
+  ITEMS.forEach(i => qty[i.id] = 0);
+  given = null; $('givenOther').value = '';
+  render();
+  menuEl.scrollTo({ top: 0 });
+}
+function restoreLast(){
+  if (!lastOrder) return;
+  Object.assign(qty, lastOrder.qty); given = lastOrder.given; lastOrder = null;
+  render();
 }
 
-/* ------- Tiles ------- */
-function initializeTiles(){
-  drinks.forEach((drink) => {
-    const tile = document.createElement('div');
-    tile.classList.add('drink-tile');
-    tile.style.borderColor = drink.color;
-    tile.setAttribute('role','button');
-    tile.setAttribute('aria-label', `${drink.name} hinzufügen`);
-    tile.tabIndex = 0;
-
-    const media = document.createElement('div'); media.classList.add('tile-media');
-    const img = document.createElement('img');
-    img.src = drink.imgUrl; img.alt = drink.name; img.loading = 'lazy'; img.decoding = 'async';
-    img.onerror = () => { img.style.display = 'none'; };
-    media.appendChild(img);
-    tile.appendChild(media);
-
-    const title = document.createElement('h2');
-    title.textContent = drink.name; tile.appendChild(title);
-
-    const priceInfo = document.createElement('p'); priceInfo.classList.add('price'); tile.appendChild(priceInfo);
-    const quantityInfo = document.createElement('p'); quantityInfo.classList.add('quantity-display'); tile.appendChild(quantityInfo);
-    const quantityBadge = document.createElement('span'); quantityBadge.classList.add('quantity-badge'); tile.appendChild(quantityBadge);
-
-    const controls = document.createElement('div'); controls.classList.add('quantity-controls'); tile.appendChild(controls);
-
-    let addonsContainer = null;
-    let addonToggle = null;
-
-    const zeroBtn = document.createElement('button'); zeroBtn.textContent = '0';
-    zeroBtn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      drink.quantity = 0;
-      if(drink.addOns){ drink.addOns.forEach(a=>a.quantity=0); }
-      // Add-ons einklappen
-      if(addonsContainer){
-        addonsContainer.classList.remove('open');
-        if(addonToggle){
-          addonToggle.setAttribute('aria-expanded','false');
-          addonToggle.textContent = 'Extras ▾';
-        }
-      }
-      updateView();
-    });
-    controls.appendChild(zeroBtn);
-
-    const minusBtn = document.createElement('button'); minusBtn.textContent='-1';
-    minusBtn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      if(drink.quantity>0){ drink.quantity--; updateView(); }
-    });
-    controls.appendChild(minusBtn);
-
-    const plus5Btn = document.createElement('button'); plus5Btn.textContent = '+5';
-    plus5Btn.addEventListener('click', (e)=>{
-      e.stopPropagation();
-      drink.quantity+=5; updateView();
-    });
-    controls.appendChild(plus5Btn);
-
-    const inc = ()=>{
-      drink.quantity++;
-      updateView();
-      if (navigator.vibrate) navigator.vibrate(10);
-    };
-    tile.addEventListener('click', inc);
-    tile.addEventListener('keydown', (ev)=>{
-      if(ev.key==='Enter' || ev.key===' '){
-        ev.preventDefault(); inc();
-      }
-    });
-
-    const addonElements = [];
-    if (drink.addOns && drink.addOns.length){
-      // Toggle-Button
-      addonToggle = document.createElement('button');
-      addonToggle.type = 'button';
-      addonToggle.className = 'addon-toggle';
-      addonToggle.textContent = 'Extras ▾';
-      addonToggle.setAttribute('aria-expanded','false');
-      addonToggle.addEventListener('click', (e)=>{
-        e.stopPropagation();
-        if(!addonsContainer) return;
-        const isOpen = !addonsContainer.classList.contains('open');
-        addonsContainer.classList.toggle('open', isOpen);
-        addonToggle.setAttribute('aria-expanded', String(isOpen));
-        addonToggle.textContent = isOpen ? 'Extras ▲' : 'Extras ▾';
-        adjustLayout();
-      });
-      tile.appendChild(addonToggle);
-
-      // Container
-      addonsContainer = document.createElement('div');
-      addonsContainer.classList.add('addons-container');
-      tile.appendChild(addonsContainer);
-
-      drink.addOns.forEach((addon)=>{
-        const addonTile = document.createElement('div');
-        addonTile.classList.add('addon-tile');
-        addonTile.style.borderColor = addon.color || '#999';
-
-        addonTile.addEventListener('click', (e)=>{
-          e.stopPropagation();
-          addon.quantity++;
-          updateView();
-          if (navigator.vibrate) navigator.vibrate(8);
-        });
-
-        const addonTitle = document.createElement('h3');
-        addonTile.appendChild(addonTitle);
-
-        const addonRow = document.createElement('div');
-        addonRow.classList.add('addon-row');
-        addonTile.appendChild(addonRow);
-
-        const addonControls = document.createElement('div');
-        addonControls.classList.add('addon-controls');
-        addonRow.appendChild(addonControls);
-
-        const addonZeroBtn = document.createElement('button');
-        addonZeroBtn.textContent = '0';
-        addonZeroBtn.addEventListener('click', (ev)=>{
-          ev.stopPropagation();
-          addon.quantity = 0;
-          updateView();
-        });
-        addonControls.appendChild(addonZeroBtn);
-
-        const addonPrice = document.createElement('p');
-        addonPrice.classList.add('addon-price');
-        addonRow.appendChild(addonPrice);
-
-        const addonQuantity = document.createElement('p');
-        addonQuantity.classList.add('addon-quantity-big');
-        addonRow.appendChild(addonQuantity);
-
-        addonElements.push({ addon, addonTile, addonTitle, addonPrice, addonQuantity });
-        addonsContainer.appendChild(addonTile);
-      });
-    }
-
-    drinkContainer.appendChild(tile);
-    tileElements.push({ drink, tile, priceInfo, quantityInfo, quantityBadge, addonElements, addonsContainer, addonToggle });
+/* ---------- Rechnen ---------- */
+function compute(){
+  const lines = []; let total = 0;
+  const pf = { tasse: 0, kanne: 0 };
+  ITEMS.forEach(i => {
+    const n = qty[i.id]; if (!n) return;
+    const sum = n * cents(i.price); total += sum;
+    lines.push({ id: i.id, n, name: i.name, sum });
+    if (i.pfand) pf[i.pfand] += n;
   });
+  // Pfand kommt automatisch dazu
+  const auto = [];
+  if (pf.tasse){ const s = pf.tasse * cents(PFAND.tasse); total += s; auto.push({ n: pf.tasse, name: 'Tassenpfand', note: 'automatisch', sum: s }); }
+  if (pf.kanne){ const s = pf.kanne * cents(PFAND.kanne); total += s; auto.push({ n: pf.kanne, name: 'Kannenpfand', note: 'automatisch', sum: s }); }
+  return { lines: lines.concat(auto), total };
 }
 
-/* ------- View-Updates ------- */
-function updateView(){
-  tileElements.forEach(el=>{
-    const { drink, tile, priceInfo, quantityInfo, quantityBadge, addonElements } = el;
-    priceInfo.textContent = (drink.price < 0 ? drink.price.toFixed(2)+" € (Pfand)" : drink.price.toFixed(2)+" €").replace('.', ',');
-    quantityInfo.textContent = "Menge: " + drink.quantity;
+/* ---------- Anzeige ---------- */
+function render(){
+  ITEMS.forEach(i => {
+    const el = tileEls[i.id], n = qty[i.id];
+    el.t.classList.toggle('on', n > 0);
+    el.badge.textContent = n;
+    el.main.setAttribute('aria-label', i.name + ', ' + priceLabel(i) + (n ? ', ' + n + ' gewählt' : ''));
+  });
 
-    if (quantityBadge){
-      if (drink.quantity > 0){
-        quantityBadge.textContent = String(drink.quantity);
-        quantityBadge.style.display = 'inline-flex';
-        const tc = getTextColor(drink.color);
-        quantityBadge.style.color = (tc === '#fff') ? '#fff' : '#111';
-        quantityBadge.style.background = (tc === '#fff') ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.65)';
-        quantityBadge.style.border = '1px solid rgba(0,0,0,.15)';
-      } else {
-        quantityBadge.style.display = 'none';
-      }
+  const { lines, total } = compute();
+  const hasItems = lines.length > 0;
+
+  orderEl.innerHTML = '';
+  if (!hasItems){
+    const li = document.createElement('li'); li.style.display = 'block'; li.style.border = '0';
+    const p = document.createElement('div'); p.className = 'empty';
+    p.textContent = '👆 Antippen, was der Kunde bestellt.';
+    li.appendChild(p);
+    if (lastOrder){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'undo';
+      b.textContent = '↩ Letzte Bestellung zurückholen';
+      b.addEventListener('click', restoreLast);
+      li.appendChild(b);
     }
-
-    tile.style.borderColor = drink.color;
-    if(drink.quantity>0){
-      tile.classList.add('active');
-      tile.style.backgroundColor = drink.color;
-      tile.style.color = getTextColor(drink.color);
-    }else{
-      tile.classList.remove('active');
-      tile.style.backgroundColor = '#b1b1b1';
-      tile.style.color = '#111';
-    }
-
-    addonElements.forEach(ae=>{
-      const { addon, addonTile, addonTitle, addonPrice, addonQuantity } = ae;
-      addonTitle.textContent = addon.name;
-      addonPrice.textContent = (addon.price !== 0 ? addon.price.toFixed(2)+" €" : "–").replace('.', ',');
-      addonQuantity.textContent = addon.quantity;
-      addonTile.style.borderColor = addon.color || '#999';
-      addonTile.style.backgroundColor = addon.quantity>0 ? (addon.color || '#eee') : '#fff';
-      addonTile.style.color = addon.quantity>0 ? getTextColor(addon.color || '#eee') : '#111';
+    orderEl.appendChild(li);
+  } else {
+    lines.forEach(l => {
+      const li = document.createElement('li'); if (l.sum < 0) li.className = 'neg';
+      const q = document.createElement('span'); q.className = 'q'; q.textContent = l.n + '×';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = l.name;
+      if (l.note){ const s = document.createElement('small'); s.textContent = ' (' + l.note + ')'; n.appendChild(s); }
+      const s = document.createElement('span'); s.className = 's';
+      s.textContent = (l.sum < 0 ? '− ' : '') + euro(Math.abs(l.sum));
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '−';
+      if (l.id){ rm.setAttribute('aria-label', l.name + ' – eins weniger'); rm.addEventListener('click', () => change(l.id, -1)); }
+      else { rm.hidden = true; }
+      li.append(q, n, s, rm); orderEl.appendChild(li);
     });
-  });
-  updateSummary();
-}
-
-/* ------- Summary ------- */
-function updateSummary(){
-  let rows = []; let total = 0;
-  drinks.forEach(drink=>{
-    let lineTotal = drink.quantity * drink.price;
-    let addOnSum = 0; let addOnRows=[];
-    if(drink.addOns){
-      drink.addOns.forEach(addon=>{
-        if(addon.quantity!==0){
-          let addonLineTotal = addon.quantity * addon.price; addOnSum += addonLineTotal;
-          addOnRows.push({ name: '→ ' + addon.name, quantity: addon.quantity, price: addon.price, total: addonLineTotal, color: drink.color, rowID: 'addon-'+drink.name+'::'+addon.name });
-        }
-      });
-    }
-    if(drink.quantity!==0 || addOnSum!==0){
-      rows.push({ name: drink.name, quantity: drink.quantity, price: drink.price, total: lineTotal, color: drink.color, rowID: 'main-'+drink.name });
-      rows.push(...addOnRows);
-    }
-    total += lineTotal + addOnSum;
-  });
-  buildSummaryList(rows);
-  const totalText = ("∑ " + total.toFixed(2).replace('.', ',') + " €");
-  grandTotalEl.textContent = totalText;
-  grandTotalMini.textContent = '∑ ' + total.toFixed(2).replace('.', ',') + ' €';
-  calculateChange(total);
-  adjustLayout();
-}
-
-function buildSummaryList(rows){
-  if(rows.length===0){
-    summaryListEl.classList.add('is-empty');
-    summaryListEl.innerHTML = '<p>Keine Artikel ausgewählt.</p>';
-    return;
   }
-  let html = `
-    <table class="summary-table" aria-label="Bestellübersicht">
-      <thead>
-        <tr>
-          <th>Fertig?</th>
-          <th>Artikel</th>
-          <th>Menge</th>
-          <th>Einzelpreis</th>
-          <th>Gesamt</th>
-        </tr>
-      </thead>
-      <tbody>
-  `;
-  rows.forEach(r=>{
-    let singlePrice = (r.price!==0) ? r.price.toFixed(2).replace('.', ',') + ' €' : '–';
-    let totalPrice  = r.total.toFixed(2).replace('.', ',') + ' €';
-    let isChecked   = preparedStates[r.rowID] === true ? 'checked' : '';
-    html += `
-      <tr data-rowid="${r.rowID}" style="background-color:${r.color}; color:${r.textColor || getTextColor(r.color)};">
-        <td><input type="checkbox" data-rowid="${r.rowID}" ${isChecked} /></td>
-        <td>${r.name}</td>
-        <td>${r.quantity}</td>
-        <td>${singlePrice}</td>
-        <td>${totalPrice}</td>
-      </tr>
-    `;
+
+  const payout = total < 0;
+  $('totalBox').classList.toggle('payout', payout);
+  $('totalLbl').textContent = payout ? 'Kunde bekommt zurück' : 'Zu zahlen';
+  $('totalSum').textContent = euro(Math.abs(total));
+
+  // "Kunde gibt" nur zeigen, wenn wirklich etwas zu zahlen ist
+  const needPay = total > 0;
+  if (!needPay) given = null;
+  $('given').classList.toggle('show', needPay);
+  $('givenBtns').querySelectorAll('button').forEach(b => {
+    const v = +b.dataset.v;
+    b.disabled = v < total;
+    b.classList.toggle('sel', given === v && $('givenOther').value === '');
   });
-  html += '</tbody></table>';
-  summaryListEl.classList.remove('is-empty');
-  summaryListEl.innerHTML = html;
+  const ch = $('change');
+  if (needPay && given !== null){
+    const diff = given - total;
+    ch.classList.add('show'); ch.classList.toggle('short', diff < 0);
+    $('changeLbl').textContent = diff < 0 ? 'Es fehlen noch' : 'Rückgeld';
+    $('changeSum').textContent = euro(Math.abs(diff));
+  } else { ch.classList.remove('show'); }
 
-  summaryListEl.querySelectorAll('input[type="checkbox"]').forEach(chk=>{
-    chk.addEventListener('change', (e)=>{
-      let rowID = e.target.dataset.rowid;
-      preparedStates[rowID] = e.target.checked;
-    });
-  });
+  $('next').disabled = !hasItems;
 }
 
-/* ------- Geld / Layout / Reset ------- */
-function calculateChange(total){
-  let cash = parseFloat((cashGivenInput.value||'').replace(',', '.'));
-  if(isNaN(cash)){ changeDisplayEl.textContent = ''; return; }
-  let diff = cash - total;
-  if(diff>=0){ changeDisplayEl.textContent = 'Rückgeld: ' + diff.toFixed(2).replace('.', ',') + ' €'; }
-  else{ changeDisplayEl.textContent = 'Fehlbetrag: ' + Math.abs(diff).toFixed(2).replace('.', ',') + ' €'; }
-}
-
-function adjustLayout(){
-  const height = summarySection.classList.contains('collapsed')
-    ? summarySection.querySelector('.summary-header').offsetHeight
-    : summarySection.offsetHeight;
-  mainContent.style.paddingBottom = (height + 16) + 'px';
-}
-
-function resetAll(){
-  drinks.forEach(drink=>{
-    drink.quantity=0;
-    if(drink.addOns){ drink.addOns.forEach(a=>a.quantity=0); }
-  });
-  cashGivenInput.value = '';
-  preparedStates = {};
-
-  // Alle Add-on-Container einklappen
-  tileElements.forEach(el=>{
-    if(el.addonsContainer){
-      el.addonsContainer.classList.remove('open');
-    }
-    if(el.addonToggle){
-      el.addonToggle.setAttribute('aria-expanded','false');
-      el.addonToggle.textContent = 'Extras ▾';
-    }
-  });
-
-  updateView();
-}
-
-function ensureResetButtonInContent(){
-  const section = document.getElementById('summarySection');
-  if (!section) return;
-
-  // Wenn Reset-Button schon existiert → fertig
-  if (document.getElementById('resetAllButton')) return;
-
-  const btn = document.createElement('button');
-  btn.className = 'reset-all-btn';
-  btn.id = 'resetAllButton';
-  btn.textContent = 'Gesamte Bestellung auf 0';
-  btn.addEventListener('click', resetAll);
-
-  // Am ENDE des gesamten Summary-Bereichs einfügen
-  section.appendChild(btn);
-}
-
-
-
-function buildSummaryBar(){
-  const sc = document.getElementById('summaryContent');
-  if(!sc) return;
-  let bar = document.getElementById('summaryBar');
-  const itemsWrap = document.getElementById('summaryList')?.parentElement;
-  const totalWrap = grandTotalEl ? grandTotalEl.parentElement : null;
-  const cash = document.querySelector('.cash-input');
-  if(!bar){
-    bar = document.createElement('div');
-    bar.className = 'summary-bar';
-    bar.id = 'summaryBar';
-    if(itemsWrap && itemsWrap.nextSibling){ sc.insertBefore(bar, itemsWrap.nextSibling); }
-    else{ sc.insertBefore(bar, sc.firstChild); }
-  }
-  if(totalWrap && totalWrap.parentElement !== bar){ bar.appendChild(totalWrap); }
-  if(cash && cash.parentElement !== bar){ bar.appendChild(cash); }
-}
-
-function setCollapsed(collapsed){
-  summarySection.classList.toggle('collapsed', !!collapsed);
-  summaryToggle.setAttribute('aria-expanded', (!collapsed).toString());
-  adjustLayout();
-}
-
-/* ------- Init ------- */
-window.addEventListener('load', ()=>{
-  initializeTiles();
-  updateView();
-
-  buildCategoryBar();
-  applyCategoryFilter();
-
-  ensureResetButtonInContent();
-  setCollapsed(true);
+/* ---------- Events ---------- */
+$('givenBtns').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const v = +b.dataset.v;
+  $('givenOther').value = '';
+  given = (given === v) ? null : v;
+  render();
 });
-
-if (cashGivenInput) cashGivenInput.addEventListener('input', ()=>{
-  let total = 0;
-  drinks.forEach(d=>{
-    total += d.quantity * d.price;
-    if(d.addOns){ d.addOns.forEach(a=> total += a.quantity * a.price ); }
-  });
-  calculateChange(total);
+$('givenOther').addEventListener('input', e => {
+  const v = parseFloat(e.target.value.replace(',', '.'));
+  given = isNaN(v) ? null : Math.round(v * 100);
+  render();
 });
+$('givenOther').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('next').addEventListener('click', nextCustomer);
 
-if (summaryToggle) summaryToggle.addEventListener('click', ()=>{
-  setCollapsed(!summarySection.classList.contains('collapsed'));
-});
-
-window.addEventListener('resize', adjustLayout);
-
-/* Zeilenklick in der Übersicht: toggelt das Häkchen */
-if (summaryListEl) {
-  summaryListEl.addEventListener('click', function(e){
-    const tr = e.target.closest('tbody tr');
-    if (!tr) return;
-    if (e.target.closest('input, button, a, label')) return;
-    const chk = tr.querySelector('input[type="checkbox"]');
-    if (!chk) return;
-    chk.checked = !chk.checked;
-    const rowID = chk.dataset.rowid || tr.dataset.rowid;
-    preparedStates[rowID] = chk.checked;
-    tr.classList.toggle('row-checked', chk.checked);
-    chk.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-
-  const obs = new MutationObserver(()=>{
-    summaryListEl.querySelectorAll('tbody tr').forEach(tr=>{
-      const chk = tr.querySelector('input[type="checkbox"]');
-      if(chk){ tr.classList.toggle('row-checked', chk.checked); }
-    });
-  });
-  obs.observe(summaryListEl, { childList: true });
+/* Bildschirm an der Kasse wach halten (wo der Browser das kann) */
+async function keepAwake(){
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch(e){}
 }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+keepAwake();
+
+buildMenu();
+render();
 </script>
 </body>
 </html>
-
