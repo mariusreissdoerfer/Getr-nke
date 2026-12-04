@@ -9,7 +9,7 @@
     :root{
       --bg:#424242; --ink:#111; --muted:#333;
       --panel:#adadad; --line:#8f8f8f;
-      --hot:#b3202e; --shot:#a8650a; --cold:#1f6fb5; --pot:#7a1420; --food:#8a5a2b; --deposit:#1d7a46;
+      --hot:#b3202e; --shot:#a8650a; --cold:#1f6fb5; --pot:#7a1420; --deposit:#1d7a46;
       --go:#1d7a46; --warn:#b3202e;
     }
     *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -78,6 +78,16 @@
       font-size:.95rem;
     }
     .order li:last-child{ border-bottom:0; }
+    .order li.can{ cursor:pointer; }
+    .order .ck{
+      flex:0 0 26px; width:26px; height:26px; border-radius:999px; border:2px solid #555; background:#fff;
+      display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1rem; color:#fff;
+    }
+    .order li.done .ck{ background:#1d7a46; border-color:#1d7a46; }
+    .order li.done{ background:#cfcfcf; color:#666; }
+    .order li.done .n, .order li.done .q{ text-decoration:line-through; }
+    .order-hint{ font-size:.78rem; color:#333; margin:-4px 0 0; display:none; }
+    .order-hint.show{ display:block; }
     .order .q{ min-width:2.2em; font-weight:800; }
     .order .n{ flex:1; }
     .order .n small{ color:#444; }
@@ -155,6 +165,8 @@
   <section class="till" aria-label="Kasse">
     <ul class="order" id="order" aria-live="polite"></ul>
 
+    <p class="order-hint" id="orderHint">Zeile antippen = ausgegeben ✓</p>
+
     <div class="total" id="totalBox">
       <span class="lbl" id="totalLbl">Zu zahlen</span>
       <span class="sum" id="totalSum">0,00 €</span>
@@ -195,9 +207,9 @@ const GROUPS = [
     { id: "punsch",   name: "Kinderpunsch",       emoji: "🧃", price: 2.50, pfand: "tasse", color: "#C8C8FF",
       img: "https://www.gutekueche.at/storage/media/recipe/149998/conv/kinderpunsch-default.jpg" },
     { id: "choco",    name: "Chocomel",           emoji: "☕", price: 3.00, pfand: "tasse", color: "#E0C8FF",
-      img: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg" },
+      img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22%3E%3Cpath d=%22M44 30c-5-6 5-9 0-16M60 30c-5-6 5-9 0-16M76 30c-5-6 5-9 0-16%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3Cpath d=%22M88 58h8a15 15 0 0 1 0 30h-9%22 fill=%22none%22 stroke=%22%23b3202e%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 42h68v44a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24z%22 fill=%22%23c62833%22/%3E%3Cellipse cx=%2260%22 cy=%2242%22 rx=%2234%22 ry=%229%22 fill=%22%23e9e2da%22/%3E%3Cellipse cx=%2260%22 cy=%2243%22 rx=%2229%22 ry=%226.5%22 fill=%22%235b3217%22/%3E%3Cpath d=%22M40 43c6-3 12 3 20 0s12-2 18 1%22 fill=%22none%22 stroke=%22%238a5530%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M34 60v24a17 17 0 0 0 8 14%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 opacity=%22.35%22/%3E%3C/svg%3E" },
     { id: "choco-s",  name: "Chocomel mit Sahne", emoji: "🍦", price: 3.50, pfand: "tasse", color: "#E8C8FF",
-      img: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg" },
+      img: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22%3E%3Cpath d=%22M88 58h8a15 15 0 0 1 0 30h-9%22 fill=%22none%22 stroke=%22%23b3202e%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 44h68v42a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24z%22 fill=%22%23c62833%22/%3E%3Cellipse cx=%2260%22 cy=%2244%22 rx=%2234%22 ry=%229%22 fill=%22%23e9e2da%22/%3E%3Cellipse cx=%2260%22 cy=%2245%22 rx=%2229%22 ry=%226.5%22 fill=%22%235b3217%22/%3E%3Cpath d=%22M30 44c0-9 12-13 30-13s30 4 30 13c0 6-13 8-30 8s-30-2-30-8z%22 fill=%22%23fffaf0%22 stroke=%22%23e2d6c2%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M38 34c0-8 10-11 22-11s22 3 22 11c0 5-10 6-22 6s-22-1-22-6z%22 fill=%22%23fffdf7%22 stroke=%22%23e2d6c2%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M48 24c0-6 6-9 12-9s12 3 12 9c0 4-6 5-12 5s-12-1-12-5z%22 fill=%22%23fff%22 stroke=%22%23e2d6c2%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M56 16c0-5 3-9 6-10 1 4 4 6 2 10z%22 fill=%22%23fff%22 stroke=%22%23e2d6c2%22 stroke-width=%221.5%22/%3E%3Cg fill=%22%235b3217%22%3E%3Ccircle cx=%2246%22 cy=%2236%22 r=%221.6%22/%3E%3Ccircle cx=%2260%22 cy=%2227%22 r=%221.6%22/%3E%3Ccircle cx=%2272%22 cy=%2235%22 r=%221.6%22/%3E%3Ccircle cx=%2254%22 cy=%2244%22 r=%221.6%22/%3E%3Ccircle cx=%2268%22 cy=%2245%22 r=%221.6%22/%3E%3Ccircle cx=%2278%22 cy=%2244%22 r=%221.6%22/%3E%3Ccircle cx=%2240%22 cy=%2245%22 r=%221.6%22/%3E%3C/g%3E%3Cpath d=%22M34 62v22a17 17 0 0 0 8 14%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22 opacity=%22.35%22/%3E%3C/svg%3E" },
   ]},
   { title: "Schuss dazu", hint: "zusätzlich zum Getränk antippen", items: [
     { id: "amaretto", name: "Amaretto", emoji: "🥃", price: 1.50, color: "#FFE4B5" },
@@ -209,8 +221,6 @@ const GROUPS = [
       img: "https://fairu.news.at/9b27b5f3-eda5-4918-859d-ffc4e2138fdd/031458e7a2f5cb454d4ab7240e438d4568127d27.jpg?width=2560&focal=63-48-1&quality=90" },
     { id: "kanne-zurueck", name: "Kanne zurück", emoji: "↩️", price: -10.00, color: "#C8FEF0",
       img: "https://i.ebayimg.com/images/g/ZHgAAOSwzHZgkrPA/s-l400.jpg" },
-    { id: "nur-tasse",     name: "Nur Tasse (ohne Getränk)", emoji: "🎁", price: 2.00, color: "#FFF0C8",
-      img: "https://www.l-iz.de/wp-content/uploads/2016/11/tasse_wehnachtsmarkt.jpg" },
   ]},
   { title: "Kalte Getränke", hint: "", items: [
     { id: "koelsch", name: "Kölsch",       emoji: "🍺", price: 3.00, color: "#E8FFC8",
@@ -234,12 +244,6 @@ const GROUPS = [
     { id: "kanne-weiss", name: "Kanne weiß", emoji: "🫖", price: 20.00, pfand: "kanne", color: "#FFE8C8",
       img: "https://www.galaxus.ch/im/productimages/3/9/3/6/0/1/7/7/3/4/4/7/7/8/3/1/9/3/0/e1ce1883-bb42-43f5-829f-931c1aff8a6a_cropped.jpg" },
   ]},
-  { title: "Essen", hint: "", items: [
-    { id: "krakauer",  name: "Krakauer im Brötchen",  emoji: "🌭", price: 4.50, color: "#FFD0B0",
-      img: "https://c8.alamy.com/compde/b3pp6a/ein-krakauer-wurst-in-ein-brot-brotchen-mit-senf-auf-einem-pappteller-b3pp6a.jpg" },
-    { id: "bratwurst", name: "Bratwurst im Brötchen", emoji: "🌭", price: 4.00, color: "#FFC0A0",
-      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUuWMsEJS_1qFWruGcCrfbt6h6nT7awUdTvw&s" },
-  ]},
 ];
 
 /* ---------- Zustand (Geld immer in Cent) ---------- */
@@ -249,6 +253,7 @@ const ITEMS = GROUPS.flatMap(g => g.items);
 const qty = {};                 // id -> Anzahl
 ITEMS.forEach(i => qty[i.id] = 0);
 let given = null;               // gegebener Betrag in Cent oder null
+const served = {};             // id -> true, wenn schon ausgegeben
 let lastOrder = null;           // für "zurückholen"
 
 const $ = id => document.getElementById(id);
@@ -294,12 +299,14 @@ function buildMenu(){
 /* ---------- Aktionen ---------- */
 function change(id, d){
   qty[id] = Math.max(0, qty[id] + d);
+  delete served[id];            // Menge geändert -> wieder offen
   lastOrder = null;
   if (navigator.vibrate) navigator.vibrate(8);
   render();
 }
 function nextCustomer(){
-  lastOrder = { qty: { ...qty }, given };
+  lastOrder = { qty: { ...qty }, given, served: { ...served } };
+  Object.keys(served).forEach(k => delete served[k]);
   ITEMS.forEach(i => qty[i.id] = 0);
   given = null; $('givenOther').value = '';
   render();
@@ -307,7 +314,7 @@ function nextCustomer(){
 }
 function restoreLast(){
   if (!lastOrder) return;
-  Object.assign(qty, lastOrder.qty); given = lastOrder.given; lastOrder = null;
+  Object.assign(qty, lastOrder.qty); Object.assign(served, lastOrder.served); given = lastOrder.given; lastOrder = null;
   render();
 }
 
@@ -357,15 +364,24 @@ function render(){
     lines.forEach(l => {
       const li = document.createElement('li'); if (l.sum < 0) li.className = 'neg';
       li.style.setProperty('--rc', l.color);
+      const ck = document.createElement('span'); ck.className = 'ck'; ck.setAttribute('aria-hidden', 'true');
+      if (l.id){
+        const done = !!served[l.id];
+        li.classList.add('can'); li.classList.toggle('done', done);
+        ck.textContent = done ? '✓' : '';
+        li.setAttribute('role', 'button');
+        li.setAttribute('aria-label', l.n + '× ' + l.name + (done ? ' – ausgegeben' : ' – antippen, wenn ausgegeben'));
+        li.addEventListener('click', () => { served[l.id] = !served[l.id]; if (navigator.vibrate) navigator.vibrate(8); render(); });
+      } else { ck.style.visibility = 'hidden'; }
       const q = document.createElement('span'); q.className = 'q'; q.textContent = l.n + '×';
       const n = document.createElement('span'); n.className = 'n'; n.textContent = l.name;
       if (l.note){ const s = document.createElement('small'); s.textContent = ' (' + l.note + ')'; n.appendChild(s); }
       const s = document.createElement('span'); s.className = 's';
       s.textContent = (l.sum < 0 ? '− ' : '') + euro(Math.abs(l.sum));
       const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '−';
-      if (l.id){ rm.setAttribute('aria-label', l.name + ' – eins weniger'); rm.addEventListener('click', () => change(l.id, -1)); }
+      if (l.id){ rm.setAttribute('aria-label', l.name + ' – eins weniger'); rm.addEventListener('click', ev => { ev.stopPropagation(); change(l.id, -1); }); }
       else { rm.hidden = true; }
-      li.append(q, n, s, rm); orderEl.appendChild(li);
+      li.append(ck, q, n, s, rm); orderEl.appendChild(li);
     });
   }
 
@@ -391,6 +407,7 @@ function render(){
     $('changeSum').textContent = euro(Math.abs(diff));
   } else { ch.classList.remove('show'); }
 
+  $('orderHint').classList.toggle('show', hasItems);
   $('next').disabled = !hasItems;
 }
 
