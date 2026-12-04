@@ -370,29 +370,31 @@
   </div>
 
 <script>
-/* ---------- Artikel ---------- */
+/* ---------- Artikel ----------
+   Preise lt. Getränkekarte Bürgerverein Schleiden.
+   Tassengetränke inkl. 2,00 € Tassenpfand, Kanne inkl. 10,00 € Kannenpfand. */
 let drinks = [
   { 
     name: "Glühwein Rot",
-    price: 5.00,
+    price: 6.00,
     quantity: 0,
     color: "#FFC8C8",
     imgUrl: "https://img.freepik.com/vektoren-premium/gluehwein-in-einer-tasse-heisser-aromatischer-gluehwein-mit-zimt-orange-und-anis-winter-grusskarten-design-vektor-illustration_623474-868.jpg",
     addOns: [
-      { name: "Amaretto", price: 1.00, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.00, quantity: 0, color: "#E0BBFF" },
+      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
+      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
       { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
     ]
   },
   { 
     name: "Glühwein Weiß",
-    price: 5.00,
+    price: 6.00,
     quantity: 0,
     color: "#C8FFC8",
     imgUrl: "https://c8.alamy.com/compde/r7mg4r/gluhwein-trinken-umrisse-gluhwein-trinken-vektor-symbol-fur-web-design-auf-weissem-hintergrund-r7mg4r.jpg",
     addOns: [
-      { name: "Amaretto", price: 1.00, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.00, quantity: 0, color: "#E0BBFF" },
+      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
+      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
       { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
     ]
   },
@@ -411,21 +413,21 @@ let drinks = [
     color: "#C8C8FF",
     imgUrl: "https://www.gutekueche.at/storage/media/recipe/149998/conv/kinderpunsch-default.jpg",
     addOns: [
-      { name: "Amaretto", price: 1.00, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.00, quantity: 0, color: "#E0BBFF" },
+      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
+      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
       { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
     ]
   },
   { 
     name: "Chocomel",
-    price: 4.50,
+    price: 5.00,
     quantity: 0,
     color: "#E0C8FF",
     imgUrl: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg",
     addOns: [
       { name: "Sahne", price: 0.50, quantity: 0 },
-      { name: "Amaretto", price: 1.00, quantity: 0, color: "#FFE4B5" },
-      { name: "Rum",      price: 1.00, quantity: 0, color: "#E0BBFF" },
+      { name: "Amaretto", price: 1.50, quantity: 0, color: "#FFE4B5" },
+      { name: "Rum",      price: 1.50, quantity: 0, color: "#E0BBFF" },
       { name: "Baileys",  price: 1.50, quantity: 0, color: "#CDEFFF" }
     ]
   },
@@ -437,18 +439,16 @@ let drinks = [
     imgUrl: "https://images.squarespace-cdn.com/content/v1/5ab436e5a2772c0f0060752c/1528838161840-HLGH0ZF38UGXY1NGU93D/Ein+Wasserglas+frischen+Mineralwassers+ist+die+beste+Sch%C3%B6nheitsquelle.jpg", addOns: [] },
   { name: "Cola", price: 2.50, quantity: 0, color: "#FFD8C8",
     imgUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png", addOns: [] },
-  { name: "Limo", price: 2.50, quantity: 0, color: "#F8C8FF",
+  { name: "Fanta", price: 2.50, quantity: 0, color: "#F8C8FF",
     imgUrl: "https://www.sucosorder.com/media/images/org/Fanta.jpg", addOns: [] },
   { name: "Sprite", price: 2.50, quantity: 0, color: "#C8F8FF",
     imgUrl: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Sprite_2022.svg", addOns: [] },
   { name: "Apfelschorle", price: 2.50, quantity: 0, color: "#FEE7C8",
     imgUrl: "https://ebbingshop.de/64-large_default/lift-apfelschorle-05l.jpg", addOns: [] },
-  { name: "Glühwein Rot Kanne", price: 25.00, quantity: 0, color: "#C8FFE8",
+  { name: "Glühwein Rot Kanne", price: 30.00, quantity: 0, color: "#C8FFE8",
     imgUrl: "https://www.testberichte.de/imgs/p_imgs_og/791447.jpg", addOns: [] },
-  { name: "Glühwein Weiß Kanne", price: 25.00, quantity: 0, color: "#FFE8C8",
+  { name: "Glühwein Weiß Kanne", price: 30.00, quantity: 0, color: "#FFE8C8",
     imgUrl: "https://www.galaxus.ch/im/productimages/3/9/3/6/0/1/7/7/3/4/4/7/7/8/3/1/9/3/0/e1ce1883-bb42-43f5-829f-931c1aff8a6a_cropped.jpg", addOns: [] },
-  { name: "Chocomel Kanne", price: 22.50, quantity: 0, color: "#E8C8FF",
-    imgUrl: "https://m.media-amazon.com/images/I/31MwO1TxJAS._AC_UF894,1000_QL80_.jpg", addOns: [] },
   { name: "Ausgabe leerer Tasse", price: 2.00, quantity: 0, color: "#FFF0C8",
     imgUrl: "https://www.l-iz.de/wp-content/uploads/2016/11/tasse_wehnachtsmarkt.jpg", addOns: [] },
   { name: "Rückgabe Kanne", price: -10.00, quantity: 0, color: "#C8FEF0",
