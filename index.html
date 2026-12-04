@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#7a1420" />
+  <meta name="theme-color" content="#424242" />
   <title>Schleedener Thekenrechner</title>
   <style>
     :root{
-      --bg:#f4efe9; --ink:#1c1c1c; --muted:#6b6259;
-      --panel:#ffffff; --line:#e3dbd2;
+      --bg:#424242; --ink:#111; --muted:#333;
+      --panel:#adadad; --line:#8f8f8f;
       --hot:#b3202e; --shot:#a8650a; --cold:#1f6fb5; --pot:#7a1420; --food:#8a5a2b; --deposit:#1d7a46;
       --go:#1d7a46; --warn:#b3202e;
     }
@@ -28,25 +28,27 @@
     .group{ margin-bottom:10px; }
     .group h2{
       margin:6px 2px 6px; font-size:.95rem; font-weight:800; letter-spacing:.02em;
-      display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
+      display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; color:#fff;
     }
-    .group h2 small{ font-weight:500; color:var(--muted); font-size:.8rem; }
+    .group h2 small{ font-weight:500; color:#d6d6d6; font-size:.8rem; }
     .tiles{ display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); }
 
     .tile{ position:relative; }
     .tile-main{
       width:100%; min-height:104px; padding:8px 4px 8px;
       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-      background:#fff; border:2px solid var(--line); border-bottom-width:5px; border-bottom-color:var(--c);
-      border-radius:14px; text-align:center;
+      background:#b8b8b8; border:6px solid var(--c); color:#111;
+      border-radius:12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.12);
       transition:transform .06s ease, background-color .15s ease;
     }
     .tile-main:active{ transform:scale(.96); }
+    .tile .media{ height:60px; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .tile .media img{ max-height:100%; max-width:100%; object-fit:contain; border-radius:8px; display:block; }
     .tile .emoji{ font-size:1.9rem; line-height:1.1; }
     .tile .name{ font-weight:700; font-size:.95rem; }
     .tile .price{ font-size:.9rem; color:var(--muted); font-weight:600; }
-    .tile.on .tile-main{ background:var(--c); border-color:var(--c); color:#fff; }
-    .tile.on .price{ color:rgba(255,255,255,.85); }
+    .tile.on .tile-main{ background:var(--c); box-shadow:0 3px 14px rgba(0,0,0,.3); }
+    .tile.on .price{ color:#222; }
 
     .badge{
       position:absolute; top:-5px; right:-3px; min-width:32px; height:32px; padding:0 8px;
@@ -71,15 +73,16 @@
     }
     .order{ max-height:19vh; overflow-y:auto; margin:0; padding:0; list-style:none; }
     .order li{
-      display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--line);
+      display:flex; align-items:center; gap:8px; padding:4px 8px; border-bottom:1px solid var(--line);
+      background:var(--rc, transparent);
       font-size:.95rem;
     }
     .order li:last-child{ border-bottom:0; }
     .order .q{ min-width:2.2em; font-weight:800; }
     .order .n{ flex:1; }
-    .order .n small{ color:var(--muted); }
+    .order .n small{ color:#444; }
     .order .s{ font-variant-numeric:tabular-nums; font-weight:600; }
-    .order .neg .s{ color:var(--deposit); }
+    .order .neg .s{ color:#0d5a30; }
     .order .rm{
       width:32px; height:32px; border-radius:999px; border:1.5px solid #999; background:#fff;
       font-weight:800; font-size:1.1rem; line-height:1; padding:0 0 2px;
@@ -96,14 +99,14 @@
     }
     .total .lbl{ font-weight:700; font-size:1.05rem; }
     .total .sum{ font-weight:900; font-size:2.1rem; font-variant-numeric:tabular-nums; }
-    .total.payout .sum, .total.payout .lbl{ color:var(--deposit); }
+    .total.payout .sum, .total.payout .lbl{ color:#0d5a30; }
 
     .given{ display:none; flex-direction:column; gap:6px; }
     .given.show{ display:flex; }
     .given .lbl{ font-size:.85rem; color:var(--muted); font-weight:600; }
     .given .btns{ display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
     .given .btns button, .given input{
-      height:46px; border-radius:10px; border:2px solid var(--line); background:#fff;
+      height:46px; border-radius:10px; border:2px solid #8a8a8a; background:#fff;
       font-weight:800; font-size:1rem; min-width:0; padding:0 2px; text-align:center;
     }
     .given .btns button.sel{ background:#111; color:#fff; border-color:#111; }
@@ -120,10 +123,10 @@
     .change.short{ background:#fbe6e8; color:var(--warn); }
 
     .next{
-      height:56px; border:0; border-radius:14px; background:var(--go); color:#fff;
+      height:56px; border:1px solid #7b7b7b; border-radius:12px; background:#d7fbd4; color:#111;
       font-weight:800; font-size:1.15rem;
     }
-    .next:disabled{ background:#c9c2b9; color:#fff; }
+    .next:disabled{ background:#bdbdbd; color:#777; border-color:#999; }
     .next:active:not(:disabled){ transform:scale(.98); }
 
     /* ---------- Tablet / Querformat: Kasse rechts ---------- */
@@ -184,39 +187,58 @@
 const PFAND = { tasse: 2.00, kanne: 10.00 };
 
 const GROUPS = [
-  { title: "Heiße Getränke", hint: "+ 2 € Tassenpfand, rechnet die Kasse automatisch", color: "var(--hot)", items: [
-    { id: "gw-rot",   name: "Glühwein rot",        emoji: "🍷", price: 4.00, pfand: "tasse" },
-    { id: "gw-weiss", name: "Glühwein weiß",       emoji: "🥂", price: 4.00, pfand: "tasse" },
-    { id: "punsch",   name: "Kinderpunsch",        emoji: "🧃", price: 2.50, pfand: "tasse" },
-    { id: "choco",    name: "Chocomel",            emoji: "☕", price: 3.00, pfand: "tasse" },
-    { id: "choco-s",  name: "Chocomel mit Sahne",  emoji: "🍦", price: 3.50, pfand: "tasse" },
+  { title: "Heiße Getränke", hint: "+ 2 € Tassenpfand, rechnet die Kasse automatisch", items: [
+    { id: "gw-rot",   name: "Glühwein rot",       emoji: "🍷", price: 4.00, pfand: "tasse", color: "#FFC8C8",
+      img: "https://img.freepik.com/vektoren-premium/gluehwein-in-einer-tasse-heisser-aromatischer-gluehwein-mit-zimt-orange-und-anis-winter-grusskarten-design-vektor-illustration_623474-868.jpg" },
+    { id: "gw-weiss", name: "Glühwein weiß",      emoji: "🥂", price: 4.00, pfand: "tasse", color: "#C8FFC8",
+      img: "https://c8.alamy.com/compde/r7mg4r/gluhwein-trinken-umrisse-gluhwein-trinken-vektor-symbol-fur-web-design-auf-weissem-hintergrund-r7mg4r.jpg" },
+    { id: "punsch",   name: "Kinderpunsch",       emoji: "🧃", price: 2.50, pfand: "tasse", color: "#C8C8FF",
+      img: "https://www.gutekueche.at/storage/media/recipe/149998/conv/kinderpunsch-default.jpg" },
+    { id: "choco",    name: "Chocomel",           emoji: "☕", price: 3.00, pfand: "tasse", color: "#E0C8FF",
+      img: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg" },
+    { id: "choco-s",  name: "Chocomel mit Sahne", emoji: "🍦", price: 3.50, pfand: "tasse", color: "#E8C8FF",
+      img: "https://www.buurtaal.de/wp-content/uploads/niederlaendische-chocomel-mit-sahne.jpg" },
   ]},
-  { title: "Schuss dazu", hint: "zusätzlich zum Getränk antippen", color: "var(--shot)", items: [
-    { id: "amaretto", name: "Amaretto", emoji: "🥃", price: 1.50 },
-    { id: "rum",      name: "Rum",      emoji: "🥃", price: 1.50 },
-    { id: "baileys",  name: "Baileys",  emoji: "🥛", price: 1.50 },
+  { title: "Schuss dazu", hint: "zusätzlich zum Getränk antippen", items: [
+    { id: "amaretto", name: "Amaretto", emoji: "🥃", price: 1.50, color: "#FFE4B5" },
+    { id: "rum",      name: "Rum",      emoji: "🥃", price: 1.50, color: "#E0BBFF" },
+    { id: "baileys",  name: "Baileys",  emoji: "🥛", price: 1.50, color: "#CDEFFF" },
   ]},
-  { title: "Pfand zurück", hint: "Kunde bringt Tasse oder Kanne zurück", color: "var(--deposit)", items: [
-    { id: "tasse-zurueck", name: "Tasse zurück", emoji: "↩️", price: -2.00 },
-    { id: "kanne-zurueck", name: "Kanne zurück", emoji: "↩️", price: -10.00 },
-    { id: "nur-tasse",     name: "Nur Tasse (ohne Getränk)", emoji: "🎁", price: 2.00 },
+  { title: "Pfand zurück", hint: "Kunde bringt Tasse oder Kanne zurück", items: [
+    { id: "tasse-zurueck", name: "Tasse zurück", emoji: "↩️", price: -2.00, color: "#FEC8EC",
+      img: "https://fairu.news.at/9b27b5f3-eda5-4918-859d-ffc4e2138fdd/031458e7a2f5cb454d4ab7240e438d4568127d27.jpg?width=2560&focal=63-48-1&quality=90" },
+    { id: "kanne-zurueck", name: "Kanne zurück", emoji: "↩️", price: -10.00, color: "#C8FEF0",
+      img: "https://i.ebayimg.com/images/g/ZHgAAOSwzHZgkrPA/s-l400.jpg" },
+    { id: "nur-tasse",     name: "Nur Tasse (ohne Getränk)", emoji: "🎁", price: 2.00, color: "#FFF0C8",
+      img: "https://www.l-iz.de/wp-content/uploads/2016/11/tasse_wehnachtsmarkt.jpg" },
   ]},
-  { title: "Kalte Getränke", hint: "", color: "var(--cold)", items: [
-    { id: "koelsch", name: "Kölsch",       emoji: "🍺", price: 3.00 },
-    { id: "pils",    name: "Pils",         emoji: "🍺", price: 3.00 },
-    { id: "wasser",  name: "Wasser",       emoji: "💧", price: 2.50 },
-    { id: "schorle", name: "Apfelschorle", emoji: "🍏", price: 2.50 },
-    { id: "cola",    name: "Cola",         emoji: "🥤", price: 2.50 },
-    { id: "fanta",   name: "Fanta",        emoji: "🍊", price: 2.50 },
-    { id: "sprite",  name: "Sprite",       emoji: "🍋", price: 2.50 },
+  { title: "Kalte Getränke", hint: "", items: [
+    { id: "koelsch", name: "Kölsch",       emoji: "🍺", price: 3.00, color: "#E8FFC8",
+      img: "https://cdn02.plentymarkets.com/99cbvkn2wswt/item/images/580/full/Reissdorf-Koelsch-0-33-l-Bierflasche-kaufen.jpg" },
+    { id: "pils",    name: "Pils",         emoji: "🍺", price: 3.00, color: "#FFC8E8",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9JBs4nm5Z63O_KefzY-VdjKM7Eii-igv0FQ&s" },
+    { id: "wasser",  name: "Wasser",       emoji: "💧", price: 2.50, color: "#C8E8FF",
+      img: "https://images.squarespace-cdn.com/content/v1/5ab436e5a2772c0f0060752c/1528838161840-HLGH0ZF38UGXY1NGU93D/Ein+Wasserglas+frischen+Mineralwassers+ist+die+beste+Sch%C3%B6nheitsquelle.jpg" },
+    { id: "schorle", name: "Apfelschorle", emoji: "🍏", price: 2.50, color: "#FEE7C8",
+      img: "https://ebbingshop.de/64-large_default/lift-apfelschorle-05l.jpg" },
+    { id: "cola",    name: "Cola",         emoji: "🥤", price: 2.50, color: "#FFD8C8",
+      img: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png" },
+    { id: "fanta",   name: "Fanta",        emoji: "🍊", price: 2.50, color: "#F8C8FF",
+      img: "https://www.sucosorder.com/media/images/org/Fanta.jpg" },
+    { id: "sprite",  name: "Sprite",       emoji: "🍋", price: 2.50, color: "#C8F8FF",
+      img: "https://upload.wikimedia.org/wikipedia/commons/a/ae/Sprite_2022.svg" },
   ]},
-  { title: "Glühwein in der Thermoskanne", hint: "+ 10 € Kannenpfand, rechnet die Kasse automatisch", color: "var(--pot)", items: [
-    { id: "kanne-rot",   name: "Kanne rot",  emoji: "🫖", price: 20.00, pfand: "kanne" },
-    { id: "kanne-weiss", name: "Kanne weiß", emoji: "🫖", price: 20.00, pfand: "kanne" },
+  { title: "Glühwein in der Thermoskanne", hint: "+ 10 € Kannenpfand, rechnet die Kasse automatisch", items: [
+    { id: "kanne-rot",   name: "Kanne rot",  emoji: "🫖", price: 20.00, pfand: "kanne", color: "#C8FFE8",
+      img: "https://www.testberichte.de/imgs/p_imgs_og/791447.jpg" },
+    { id: "kanne-weiss", name: "Kanne weiß", emoji: "🫖", price: 20.00, pfand: "kanne", color: "#FFE8C8",
+      img: "https://www.galaxus.ch/im/productimages/3/9/3/6/0/1/7/7/3/4/4/7/7/8/3/1/9/3/0/e1ce1883-bb42-43f5-829f-931c1aff8a6a_cropped.jpg" },
   ]},
-  { title: "Essen", hint: "", color: "var(--food)", items: [
-    { id: "krakauer",  name: "Krakauer im Brötchen",  emoji: "🌭", price: 4.50 },
-    { id: "bratwurst", name: "Bratwurst im Brötchen", emoji: "🌭", price: 4.00 },
+  { title: "Essen", hint: "", items: [
+    { id: "krakauer",  name: "Krakauer im Brötchen",  emoji: "🌭", price: 4.50, color: "#FFD0B0",
+      img: "https://c8.alamy.com/compde/b3pp6a/ein-krakauer-wurst-in-ein-brot-brotchen-mit-senf-auf-einem-pappteller-b3pp6a.jpg" },
+    { id: "bratwurst", name: "Bratwurst im Brötchen", emoji: "🌭", price: 4.00, color: "#FFC0A0",
+      img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUuWMsEJS_1qFWruGcCrfbt6h6nT7awUdTvw&s" },
   ]},
 ];
 
@@ -246,10 +268,15 @@ function buildMenu(){
     sec.appendChild(h);
     const grid = document.createElement('div'); grid.className = 'tiles';
     g.items.forEach(i => {
-      const t = document.createElement('div'); t.className = 'tile'; t.style.setProperty('--c', g.color);
+      const t = document.createElement('div'); t.className = 'tile'; t.style.setProperty('--c', i.color);
       const main = document.createElement('button'); main.type = 'button'; main.className = 'tile-main';
-      main.innerHTML = '<span class="emoji" aria-hidden="true"></span><span class="name"></span><span class="price"></span>';
-      main.children[0].textContent = i.emoji;
+      main.innerHTML = '<span class="media"><span class="emoji" aria-hidden="true"></span></span><span class="name"></span><span class="price"></span>';
+      const emo = main.querySelector('.emoji'); emo.textContent = i.emoji;
+      if (i.img){                       // Foto zeigen; ohne Netz bleibt das Emoji stehen
+        const img = new Image(); img.alt = ''; img.decoding = 'async';
+        img.onload = () => { emo.replaceWith(img); };
+        img.src = i.img;
+      }
       main.children[1].textContent = i.name;
       main.children[2].textContent = priceLabel(i);
       main.addEventListener('click', () => change(i.id, +1));
@@ -291,13 +318,13 @@ function compute(){
   ITEMS.forEach(i => {
     const n = qty[i.id]; if (!n) return;
     const sum = n * cents(i.price); total += sum;
-    lines.push({ id: i.id, n, name: i.name, sum });
+    lines.push({ id: i.id, n, name: i.name, sum, color: i.color });
     if (i.pfand) pf[i.pfand] += n;
   });
   // Pfand kommt automatisch dazu
   const auto = [];
-  if (pf.tasse){ const s = pf.tasse * cents(PFAND.tasse); total += s; auto.push({ n: pf.tasse, name: 'Tassenpfand', note: 'automatisch', sum: s }); }
-  if (pf.kanne){ const s = pf.kanne * cents(PFAND.kanne); total += s; auto.push({ n: pf.kanne, name: 'Kannenpfand', note: 'automatisch', sum: s }); }
+  if (pf.tasse){ const s = pf.tasse * cents(PFAND.tasse); total += s; auto.push({ n: pf.tasse, name: 'Tassenpfand', note: 'automatisch', sum: s, color: '#eee' }); }
+  if (pf.kanne){ const s = pf.kanne * cents(PFAND.kanne); total += s; auto.push({ n: pf.kanne, name: 'Kannenpfand', note: 'automatisch', sum: s, color: '#eee' }); }
   return { lines: lines.concat(auto), total };
 }
 
@@ -329,6 +356,7 @@ function render(){
   } else {
     lines.forEach(l => {
       const li = document.createElement('li'); if (l.sum < 0) li.className = 'neg';
+      li.style.setProperty('--rc', l.color);
       const q = document.createElement('span'); q.className = 'q'; q.textContent = l.n + '×';
       const n = document.createElement('span'); n.className = 'n'; n.textContent = l.name;
       if (l.note){ const s = document.createElement('small'); s.textContent = ' (' + l.note + ')'; n.appendChild(s); }
