@@ -68,12 +68,12 @@
     .till{
       flex:0 0 auto; background:var(--panel); border-top:2px solid var(--line);
       box-shadow:0 -6px 18px rgba(0,0,0,.12);
-      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-      display:flex; flex-direction:column; gap:8px;
+      padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+      display:flex; flex-direction:column; gap:5px;
     }
     .order{ max-height:19vh; overflow-y:auto; margin:0; padding:0; list-style:none; }
     .order li{
-      display:flex; align-items:center; gap:8px; padding:4px 8px; border-bottom:1px solid var(--line);
+      display:flex; align-items:center; gap:8px; padding:2px 8px; border-bottom:1px solid var(--line);
       background:var(--rc, transparent);
       font-size:.95rem;
     }
@@ -86,8 +86,6 @@
     .order li.done .ck{ background:#1d7a46; border-color:#1d7a46; }
     .order li.done{ background:#cfcfcf; color:#666; }
     .order li.done .n, .order li.done .q{ text-decoration:line-through; }
-    .order-hint{ font-size:.78rem; color:#333; margin:-4px 0 0; display:none; }
-    .order-hint.show{ display:block; }
     .order .q{ min-width:2.2em; font-weight:800; }
     .order .n{ flex:1; }
     .order .n small{ color:#444; }
@@ -108,23 +106,19 @@
       display:flex; align-items:baseline; justify-content:space-between; gap:10px;
     }
     .total .lbl{ font-weight:700; font-size:1.05rem; }
-    .total .sum{ font-weight:900; font-size:2.1rem; font-variant-numeric:tabular-nums; }
+    .total .sum{ font-weight:900; font-size:1.7rem; line-height:1.1; font-variant-numeric:tabular-nums; }
     .total.payout .sum, .total.payout .lbl{ color:#0d5a30; }
 
-    .given{ display:none; flex-direction:column; gap:6px; }
+    .given{ display:none; flex-direction:column; gap:5px; }
     .given.show{ display:flex; }
-    .given .lbl{ font-size:.85rem; color:var(--muted); font-weight:600; flex:1; }
-    .given .lbl small{ font-weight:500; font-size:.75rem; }
-    .given-head{ display:flex; align-items:center; gap:8px; min-height:32px; }
-    .given-sum{ font-weight:900; font-size:1.25rem; font-variant-numeric:tabular-nums; }
+    .given-sum{ font-size:.85rem; color:#333; font-variant-numeric:tabular-nums; white-space:nowrap; }
     .given-clear{
       width:32px; height:32px; border-radius:999px; border:1.5px solid #555; background:#fff;
-      font-weight:800; font-size:.95rem; line-height:1; padding:0; visibility:hidden;
+      font-weight:800; font-size:.95rem; line-height:1; padding:0; color:#111; flex:0 0 auto;
     }
-    .given-clear.show{ visibility:visible; }
     .given .btns{ display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
     .given .btns button, .given input{
-      height:46px; border-radius:10px; border:2px solid #8a8a8a; background:#fff;
+      height:40px; border-radius:10px; border:2px solid #8a8a8a; background:#fff;
       font-weight:800; font-size:1rem; min-width:0; padding:0 2px; text-align:center;
     }
     .given .btns button.sel{ background:#111; color:#fff; border-color:#111; }
@@ -132,17 +126,17 @@
     .given input{ width:100%; font-weight:700; user-select:text; -webkit-user-select:text; }
     .given input::placeholder{ font-weight:600; font-size:.85rem; color:var(--muted); }
     .change{
-      display:none; align-items:baseline; justify-content:space-between; gap:10px;
-      padding:8px 12px; border-radius:12px; background:#e3f4ea; color:var(--go);
+      display:none; align-items:center; gap:8px;
+      padding:3px 10px 3px 4px; border-radius:10px; background:#e3f4ea; color:var(--go);
     }
     .change.show{ display:flex; }
-    .change .lbl{ font-weight:800; font-size:1.05rem; }
-    .change .sum{ font-weight:900; font-size:1.9rem; font-variant-numeric:tabular-nums; }
+    .change .lbl{ font-weight:800; font-size:.95rem; margin-left:auto; }
+    .change .sum{ font-weight:900; font-size:1.5rem; font-variant-numeric:tabular-nums; }
     .change.short{ background:#fbe6e8; color:var(--warn); }
 
     .next{
-      height:56px; border:1px solid #7b7b7b; border-radius:12px; background:#d7fbd4; color:#111;
-      font-weight:800; font-size:1.15rem;
+      height:46px; border:1px solid #7b7b7b; border-radius:12px; background:#d7fbd4; color:#111;
+      font-weight:800; font-size:1.05rem;
     }
     .next:disabled{ background:#bdbdbd; color:#777; border-color:#999; }
     .next:active:not(:disabled){ transform:scale(.98); }
@@ -173,19 +167,12 @@
   <section class="till" aria-label="Kasse">
     <ul class="order" id="order" aria-live="polite"></ul>
 
-    <p class="order-hint" id="orderHint">Zeile antippen = ausgegeben ✓</p>
-
     <div class="total" id="totalBox">
       <span class="lbl" id="totalLbl">Zu zahlen</span>
       <span class="sum" id="totalSum">0,00 €</span>
     </div>
 
     <div class="given" id="given">
-      <div class="given-head">
-        <span class="lbl">Kunde gibt:</span>
-        <span class="given-sum" id="givenSum"></span>
-        <button type="button" class="given-clear" id="givenClear" aria-label="Gegebenen Betrag löschen">✕</button>
-      </div>
       <div class="btns" id="givenBtns">
         <button type="button" data-v="500">5 €</button>
         <button type="button" data-v="1000">10 €</button>
@@ -194,6 +181,8 @@
         <input type="text" id="givenOther" inputmode="decimal" placeholder="anders" aria-label="Anderer Betrag in Euro" autocomplete="off" />
       </div>
       <div class="change" id="change">
+        <button type="button" class="given-clear" id="givenClear" aria-label="Gegebenen Betrag löschen">✕</button>
+        <span class="given-sum">gegeben <b id="givenSum"></b></span>
         <span class="lbl" id="changeLbl">Rückgeld</span>
         <span class="sum" id="changeSum"></span>
       </div>
@@ -410,7 +399,6 @@ function render(){
     b.textContent = '+ ' + (+b.dataset.v / 100) + ' €';
   });
   $('givenSum').textContent = given !== null ? euro(given) : '';
-  $('givenClear').classList.toggle('show', given !== null);
   const ch = $('change');
   if (needPay && given !== null){
     const diff = given - total;
@@ -419,7 +407,6 @@ function render(){
     $('changeSum').textContent = euro(Math.abs(diff));
   } else { ch.classList.remove('show'); }
 
-  $('orderHint').classList.toggle('show', hasItems);
   $('next').disabled = !hasItems;
 }
 
